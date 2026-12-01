@@ -1,283 +1,167 @@
-# HireNova
+# HireNova Backend
 
-HireNova is an AI powered, production-style full-stack hiring platform with role-based
-workflows for jobseekers, employers, admins, and superadmins. It includes job
-posting, applications, AI-assisted job matching, AI applicant ranking, resume
-object storage, notifications, messaging, newsletters, account settings, and
-deployment-ready infrastructure.
+Express/TypeScript/MongoDB API for HireNova, an AI-powered, role-based hiring platform with job posts, applications, AI smart matching, AI applicant ranking, S3-compatible resume storage, notifications, realtime messaging, newsletters, and admin operations.
 
-This project is built as a full-stack portfolio application, but the structure
-is intentionally close to a real product codebase.
+## Responsibilities
 
-## Highlights
-
-- Multi-role authentication and authorization.
-- Jobseeker job search, smart matching, applications, saved jobs, profile, and
-  resume upload.
-- Employer job management, applicant review, status updates, delete flow, AI
-  ranking, applicant profile/resume links.
-- Admin user management, job approval, candidates, newsletters, dashboard, and
-  system monitor.
-- HttpOnly cookie auth with protected API/client flows.
-- S3-compatible resume storage through Docker MinIO locally.
-- MailHog email preview for confirmation, reset, and newsletter emails.
-- Realtime-ready notifications/messages with Socket.IO.
-- Docker Compose for local infrastructure.
+- User auth with HttpOnly cookie sessions, CSRF-aware clients, and role checks.
+- Jobseeker, employer, admin, and superadmin workflows.
+- Job CRUD, approval, lifecycle updates, saved jobs, and applications.
+- Application status updates, delete flow, and AI-assisted applicant ranking.
+- Resume upload, download, and parsing through S3-compatible object storage.
+- Notifications, realtime messaging support, newsletters, and dashboards.
+- Audit logging, health checks, rate limiting, and production-readiness helpers.
 
 ## Tech Stack
 
-| Layer | Technology |
-| --- | --- |
-| Frontend | Next.js 16, React 19, Tailwind CSS |
-| Backend | Node.js, Express 5 |
-| Database | MongoDB, Mongoose |
-| Cache/realtime support | Redis |
-| Object storage | MinIO locally, S3-compatible in production |
-| Email | Nodemailer, MailHog locally |
-| Realtime | Socket.IO |
-| AI | OpenRouter-compatible chat completions |
-| Code quality | ESLint |
-
-## Repository Structure
-
-```txt
-hirenova/
-  client/              # Next.js frontend
-  server/              # Express backend (src, scripts, env, package.json)
-  docs/                # production/readiness notes
-  docker-compose.yml   # local infrastructure
-```
-
-The `client/` and `server/` applications have independent dependencies, scripts,
-and environment files. Install, build, and deploy each from its own directory;
-use `client/` as the frontend deployment root and `server/` as the backend deployment root.
-
-Read more:
-
-- Backend docs: [`server/README.md`](server/README.md)
-- Client docs: [`client/README.md`](client/README.md)
-- Architecture: [`docs/architecture.md`](docs/architecture.md)
-- Production notes: [`docs/production-readiness.md`](docs/production-readiness.md)
+- Node.js 20+
+- Express 5 (TypeScript)
+- MongoDB with Mongoose
+- Redis for scalable runtime services
+- Socket.IO integration
+- Nodemailer and MailHog for local email
+- MinIO/S3-compatible object storage for resumes
+- OpenRouter-compatible AI integration
 
 ## Local Setup
 
 ### 1. Install Dependencies
 
-From the repository root:
-
 ```bash
-npm --prefix server ci
-npm --prefix client ci
+npm ci
 ```
 
-### 2. Create Environment Files
-
-Backend:
+### 2. Create Environment File
 
 ```bash
-cp server/.env.example server/.env
+cp .env.example .env
 ```
 
-Client:
+### 3. Start Local Infrastructure
 
 ```bash
-cp client/.env.example client/.env.local
-```
-
-### 3. Start Infrastructure
-
-```bash
-docker compose --env-file server/.env up -d mongodb redis mailhog minio minio-init
-```
-
-Useful local UIs:
-
-| Service | URL |
-| --- | --- |
-| Mongo Express | `http://localhost:8083` |
-| Redis Commander | `http://localhost:8082` |
-| MailHog | `http://localhost:8025` |
-| MinIO Console | `http://localhost:9001` |
-
-MinIO local credentials:
-
-```txt
-username: hirenova
-password: hirenova-minio-secret
-bucket: hirenova-resumes
+docker compose --env-file .env up -d mongodb redis mailhog minio minio-init
 ```
 
 ### 4. Start Backend
 
 ```bash
-npm --prefix server run dev
+npm run dev
 ```
 
-Backend API:
+The API runs on `http://localhost:4000` by default. Versioned API routes are mounted under `/api/v1`.
 
-```txt
-http://localhost:4000/api/v1
-```
-
-### 5. Start Client
-
-In another terminal:
+## Scripts
 
 ```bash
-npm --prefix client run dev
+npm run dev        # Start development server with tsx watch
+npm run build      # Compile TypeScript to dist/
+npm start          # Run compiled production server
+npm run typecheck  # Type-check without emitting
+npm run check      # Run validation checks
+npm run seed:jobs  # Seed sample jobs into MongoDB
 ```
 
-Frontend:
+## Required Environment
 
-```txt
-http://localhost:3000
-```
+Core local variables are documented in `.env.example`.
 
-## Environment Overview
+Important groups:
 
-Backend variables live in `server/.env`.
-
-Important backend groups:
-
-- Database: `DATABASE_CONNECTION_URL`, `DB_NAME`
+- Database: `PORT`, `DATABASE_CONNECTION_URL`, `DB_NAME`
 - Redis: `REDIS_URL` or `REDIS_HOST` / `REDIS_PORT`
-- Auth: `ACCESS_TOKEN_SECRET`, `EMAIL_SECRET`, `CSRF_SECRET`
 - Client/CORS: `CLIENT_URL`, `CORS_ORIGINS`
+- Auth: `ACCESS_TOKEN_SECRET`, `EMAIL_SECRET`, `CSRF_SECRET`
 - Email: `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_FROM`
 - Storage: `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`
 - AI: `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`
 
-Client variables live in `client/.env.local`.
+For production, replace every secret-like value with a strong secret and point MongoDB, Redis, email, and object storage to managed services.
 
-Recommended local client values:
+## Local Infrastructure
 
-```bash
-NEXT_PUBLIC_REALTIME_URL=http://localhost:4000
-BACKEND_API_URL=http://localhost:4000/api/v1
-```
+`docker-compose.yml` provides:
 
-## Scripts
+| Service | Purpose | URL |
+| --- | --- | --- |
+| MongoDB | Database | `mongodb://127.0.0.1:27018` |
+| Mongo Express | Mongo UI | `http://localhost:8083` |
+| Redis | Cache/realtime support | `localhost:6379` |
+| Redis Commander | Redis UI | `http://localhost:8082` |
+| MailHog | Email capture | `http://localhost:8025` |
+| MinIO | Resume object storage | `http://localhost:9001` |
 
-Backend (from the repository root):
-
-```bash
-npm --prefix server run dev
-npm --prefix server run build
-npm --prefix server start
-npm --prefix server run check
-```
-
-Client:
+MinIO local defaults:
 
 ```bash
-npm --prefix client run dev
-npm --prefix client run lint
-npm --prefix client run build
-npm --prefix client run check
+S3_ENDPOINT=http://127.0.0.1:9000
+S3_REGION=us-east-1
+S3_BUCKET=hirenova-resumes
+S3_ACCESS_KEY=hirenova
+S3_SECRET_KEY=hirenova-minio-secret
+S3_FORCE_PATH_STYLE=true
+S3_REQUEST_TIMEOUT_MS=5000
 ```
 
-## Validation
+## Architecture
 
-Client lint and production build:
+The backend uses feature modules. Each module owns routes, controllers, validation, and service logic for a product domain.
 
-```bash
-npm --prefix client run check
+```txt
+src/
+  app.ts
+  index.ts
+  routes/v1/
+  modules/
+    auth/
+    jobs/
+    applications/
+    users/
+    messages/
+    notifications/
+    newsletters/
+    dashboard/
+    assistant/
+  model/
+  middleware/
+  integrations/
+  infrastructure/
+  shared/
+  utils/
+scripts/
+  seed-jobs.ts
+  load-test.cjs
+  data/
 ```
 
-Backend validation:
+Guidelines:
 
-```bash
-npm --prefix server run check
-```
+- `routes/v1` composes versioned routes only.
+- `modules/<feature>/<feature>.routes.ts` defines feature routes.
+- Controllers adapt HTTP requests/responses and call services.
+- Services contain business rules and persistence workflows.
+- Validation files contain Joi request contracts.
+- `shared/apiContract.ts` centralizes shared enum/status values.
+- `integrations` contains external adapters such as HTTP, email, AI, and storage.
+- `infrastructure` contains database entry points and observability concerns.
 
-## Main Product Flows
+## Key API Areas
 
-Jobseeker:
-
-- Signup/login
-- Confirm email
-- Browse and filter jobs
-- Save jobs
-- Apply with a cover letter
-- Upload and parse resumes
-- View applications and notifications
-- Manage profile/settings/messages
-
-Employer:
-
-- Create and manage job listings
-- Send jobs for admin approval
-- Review applicants
-- Turn on AI ranking per job
-- Update application statuses
-- View applicant profile/resume
-- Delete applications when needed
-- Message candidates
-
-Admin/superadmin:
-
-- Approve or decline jobs
-- Manage users
-- Review candidates
-- Manage newsletters
-- Monitor system health
-- Access dashboards and audit-friendly workflows
-
-## AI Features
-
-HireNova includes two AI-assisted workflows:
-
-- Smart job recommendations for jobseekers.
-- Applicant ranking for employers/admins reviewing a job.
-
-Both features are designed as decision-support tools. Human review remains part
-of the hiring workflow.
-
-## Resume Storage
-
-Resume files are stored in S3-compatible object storage. Locally, Docker Compose
-runs MinIO and creates the `hirenova-resumes` bucket automatically.
-
-For production, point the same S3 variables at AWS S3, Cloudflare R2,
-DigitalOcean Spaces, or another S3-compatible provider.
-
-## Demo and Portfolio Pitch
-
-Short description:
-
-> HireNova is a full-stack hiring platform with jobseeker, employer, and admin
-> workflows. It includes job posting, applications, AI smart matching, AI
-> applicant ranking, resume object storage, notifications, messaging, and
-> deployment-ready infrastructure.
-
-What it demonstrates:
-
-- Product thinking across multiple roles
-- Full-stack feature ownership
-- API design and protected workflows
-- File/object storage integration
-- AI integration
-- Docker-based local infrastructure
-- Production-readiness practices
-
-## Deployment Notes
-
-Recommended production services:
-
-- Frontend: Vercel, Netlify, or containerized Node hosting
-- Backend: Render, Fly.io, Railway, AWS, DigitalOcean, or similar
-- Database: MongoDB Atlas
-- Redis: managed Redis
-- Object storage: S3/R2/Spaces
-- Email: Resend, SendGrid, Postmark, SES, or similar
-
-Before deploying:
-
-1. Replace all secrets from `server/.env.example`.
-2. Set `CLIENT_URL` and `CORS_ORIGINS` to the deployed frontend origin.
-3. Set production `BACKEND_API_URL` in the client.
-4. Use managed object storage instead of local MinIO.
-5. Run the client validation checks.
+- `POST /api/v1/auth/signup`
+- `POST /api/v1/auth/login`
+- `GET /api/v1/auth/session`
+- `GET /api/v1/jobs`
+- `POST /api/v1/jobs`
+- `PATCH /api/v1/jobs/:id/status`
+- `PATCH /api/v1/jobs/:id/approval`
+- `POST /api/v1/jobs/:id/apply`
+- `GET /api/v1/jobs/:id/applications`
+- `GET /api/v1/jobs/:id/applications/ranking`
+- `PATCH /api/v1/applications/:id/status`
+- `DELETE /api/v1/applications/:id`
+- `GET /api/v1/notifications`
+- `GET /api/v1/messages/conversations`
+- `POST /api/v1/newsletter`
 
 ## License
 

@@ -126,7 +126,10 @@ async function phase(label, concurrency, routes, seconds = 15) {
       RATE_LIMIT_STORE: 'redis', OPENROUTER_API_KEY: '', ERROR_WEBHOOK_URL: '',
     });
     await ready(4100, '/health/ready');
-    const web = start('web', process.execPath, [path.join(serverRoot, '../client/node_modules/next/dist/bin/next'), 'start', '-p', '3100', '-H', '127.0.0.1'], clientRoot, {
+    const nextBin = fs.existsSync(path.join(clientRoot, 'node_modules/next/dist/bin/next'))
+      ? path.join(clientRoot, 'node_modules/next/dist/bin/next')
+      : path.join(serverRoot, '../hirenova-client/node_modules/next/dist/bin/next');
+    const web = start('web', process.execPath, [nextBin, 'start', '-p', '3100', '-H', '127.0.0.1'], clientRoot, {
       NODE_ENV: 'production', BACKEND_API_URL: 'http://127.0.0.1:4100/api/v1', NEXT_TELEMETRY_DISABLED: '1',
     });
     await ready(3100, '/about');
