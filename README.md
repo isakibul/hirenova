@@ -19,7 +19,7 @@ Express/TypeScript/MongoDB API for HireNova, an AI-powered, role-based hiring pl
 - MongoDB with Mongoose
 - Redis for scalable runtime services
 - Socket.IO integration
-- Nodemailer and MailHog for local email
+- Nodemailer (SMTP) for transactional emails
 - MinIO/S3-compatible object storage for resumes
 - OpenRouter-compatible AI integration
 
@@ -40,7 +40,7 @@ cp .env.example .env
 ### 3. Start Local Infrastructure
 
 ```bash
-docker compose --env-file .env up -d mongodb redis mailhog minio minio-init
+docker compose --env-file .env up -d mongodb redis minio minio-init
 ```
 
 ### 4. Start Backend
@@ -88,7 +88,6 @@ For production, replace every secret-like value with a strong secret and point M
 | Mongo Express | Mongo UI | `http://localhost:8083` |
 | Redis | Cache/realtime support | `localhost:6379` |
 | Redis Commander | Redis UI | `http://localhost:8082` |
-| MailHog | Email capture | `http://localhost:8025` |
 | MinIO | Resume object storage | `http://localhost:9001` |
 
 MinIO local defaults:
