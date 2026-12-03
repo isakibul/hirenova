@@ -1,7 +1,6 @@
 const express = require("express");
 const helmet = require("helmet");
 const cors = require("cors");
-const rateLimit = require("express-rate-limit");
 const hpp = require("hpp");
 const mongoose = require("mongoose");
 
@@ -12,11 +11,12 @@ const requestContext = require("./middleware/requestContext");
 const requestMetrics = require("./middleware/requestMetrics");
 const structuredRequestLogger = require("./middleware/structuredRequestLogger");
 const csrfProtection = require("./middleware/csrfProtection");
+const { globalLimiter } = require("./middleware/rateLimits");
 const { reportError } = require("./infrastructure/observability/reporter");
 const { getAllowedOrigins } = require("./config/env");
 
 const app = express();
-app.set("trust proxy", 1);
+app.set("trust proxy", Number(process.env.TRUST_PROXY_HOPS || 2));
 app.use(requestContext);
 app.use(requestMetrics);
 
@@ -44,17 +44,7 @@ app.use(
     credentials: true,
   })
 );
-app.use(
-  process.env.DISABLE_RATE_LIMITS === "true"
-    ? (_req, _res, next) => next()
-    : rateLimit({
-        windowMs: 15 * 60 * 1000,
-        max: 100,
-        message: "Too many request, please try again after 15 minutes",
-        standardHeaders: true,
-        legacyHeaders: false,
-      })
-);
+app.use(globalLimiter);
 app.use(hpp());
 app.disable("x-powered-by");
 /**
