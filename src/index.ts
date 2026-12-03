@@ -7,6 +7,7 @@ const app = require("./app");
 const { connectDatabase } = require("./db");
 const { connectRedis } = require("./config/redisClient");
 const { validateRuntimeEnv } = require("./config/env");
+const { ensureInitialAdmin } = require("./infrastructure/bootstrap/initialAdmin");
 const { initRealtime } = require("./realtime/socket");
 
 /**
@@ -34,6 +35,7 @@ const main = async () => {
     }
 
     await connectDatabase();
+    await ensureInitialAdmin();
     await connectRedis();
 
     server.listen(PORT, HOST, () => {
