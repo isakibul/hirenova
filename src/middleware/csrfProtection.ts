@@ -16,9 +16,12 @@ const parseCookieHeader = (cookieHeader = "") =>
         return cookies;
       }
 
-      cookies[part.slice(0, separatorIndex)] = decodeURIComponent(
-        part.slice(separatorIndex + 1),
-      );
+      const rawValue = part.slice(separatorIndex + 1);
+      try {
+        cookies[part.slice(0, separatorIndex)] = decodeURIComponent(rawValue);
+      } catch {
+        cookies[part.slice(0, separatorIndex)] = rawValue;
+      }
       return cookies;
     }, {});
 

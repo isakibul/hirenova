@@ -123,8 +123,12 @@ app.use((err, req, res, _next) => {
   });
   const status =
     err.code === "LIMIT_FILE_SIZE" ? 400 : err.statusCode || err.status || 500;
+  const message =
+    status >= 500 && process.env.NODE_ENV === "production"
+      ? "Internal Server Error"
+      : err.message || "Internal Server Error";
   res.status(status).json({
-    error: err.message || "Internal Server Error",
+    error: message,
     requestId: req.id,
   });
 });

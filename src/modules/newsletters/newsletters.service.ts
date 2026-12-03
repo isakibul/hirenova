@@ -23,6 +23,16 @@ const getFilter = ({ search = "", status = "" }) => {
 
 const subscribe = async ({ email, source = "home" }) => {
   const normalizedEmail = normalizeEmail(email);
+
+  if (source === "auth-login") {
+    const existing = await NewsletterSubscription.findOne({
+      email: normalizedEmail,
+    });
+    if (existing) {
+      return { ...existing._doc, id: existing._id.toString() };
+    }
+  }
+
   const subscription = await NewsletterSubscription.findOneAndUpdate(
     { email: normalizedEmail },
     {

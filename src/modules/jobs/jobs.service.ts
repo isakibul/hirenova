@@ -1,5 +1,5 @@
 const { isValidObjectId } = require("mongoose");
-const { Application, Job } = require("../../infrastructure/database/models");
+const { Application, Job, SavedJob } = require("../../infrastructure/database/models");
 const { notFound } = require("../../utils/error");
 const notificationService = require("../notifications/notifications.service");
 const {
@@ -78,6 +78,11 @@ const deleteItem = async (id) => {
   if (!job) {
     throw notFound("Job not found");
   }
+
+  await Promise.all([
+    Application.deleteMany({ job: job._id }),
+    SavedJob.deleteMany({ job: job._id }),
+  ]);
 
   return Job.findByIdAndDelete(id);
 };

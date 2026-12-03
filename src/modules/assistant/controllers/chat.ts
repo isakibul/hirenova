@@ -36,9 +36,14 @@ const chatSchema = Joi.object({
     .optional(),
 });
 
+const { getAuthCookie } = require("../../../utils/authCookie");
+
 const getOptionalUser = async (req) => {
   const authHeader = req.headers.authorization || "";
-  const [, token] = authHeader.split(" ");
+  const [scheme, bearerToken] = authHeader.split(" ");
+  const token =
+    (scheme?.toLowerCase() === "bearer" ? bearerToken : "") ||
+    getAuthCookie(req);
 
   if (!token) {
     return null;
@@ -50,7 +55,11 @@ const getOptionalUser = async (req) => {
       ? await userService.findUserById(decoded.id)
       : await userService.findUserByEmail(decoded.email);
 
-    return user ? { ...user._doc, id: user.id } : null;
+    if (!user || user.status !== "active") {
+      return null;
+    }
+
+    return { ...user._doc, id: user.id };
   } catch {
     return null;
   }

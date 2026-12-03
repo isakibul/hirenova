@@ -72,12 +72,17 @@ const jobSchema = Schema({
   ],
   expiresAt: Date,
   closedAt: Date,
-  createdAt: { type: Date, default: Date.now },
   author: {
     type: Schema.ObjectId,
     ref: "User",
   },
+}, {
+  timestamps: true,
 });
+
+jobSchema.index({ status: 1, approvalStatus: 1, createdAt: -1 });
+jobSchema.index({ author: 1, createdAt: -1 });
+jobSchema.index({ expiresAt: 1 });
 
 const Job = model("Job", jobSchema);
 module.exports = Job;
