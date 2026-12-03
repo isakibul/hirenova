@@ -1,7 +1,7 @@
 const tokenService = require("../shared/security/token");
 const userService = require("../modules/users/users.service");
 const { authenticationError } = require("../utils/error");
-const { getAuthCookie, setAuthCookie } = require("../utils/authCookie");
+const { clearAuthCookie, getAuthCookie, setAuthCookie } = require("../utils/authCookie");
 const { isTokenBlacklisted } = require("../utils/tokenBlacklist");
 
 const refreshWindowSeconds = Number(
@@ -53,7 +53,8 @@ const createAuthenticate =
         ? await userService.findUserById(decoded.id)
         : await userService.findUserByEmail(decoded.email);
 
-      if (!user) {
+      if (!user || user.status !== "active") {
+        clearAuthCookie(res);
         return next(authenticationError());
       }
 

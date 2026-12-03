@@ -1,6 +1,6 @@
 const tokenService = require("../../../shared/security/token");
 const userService = require("../../users/users.service");
-const { getAuthCookie, setAuthCookie } = require("../../../utils/authCookie");
+const { clearAuthCookie, getAuthCookie, setAuthCookie } = require("../../../utils/authCookie");
 const { isTokenBlacklisted } = require("../../../utils/tokenBlacklist");
 
 const refreshWindowSeconds = Number(
@@ -37,7 +37,8 @@ const session = async (req, res) => {
         ? await userService.findUserById(decoded.id)
         : await userService.findUserByEmail(decoded.email);
 
-      if (!user) {
+      if (!user || user.status !== "active") {
+        clearAuthCookie(res);
         continue;
       }
 
