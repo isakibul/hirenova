@@ -4,11 +4,11 @@ require("dotenv").config({ path: path.resolve(__dirname, "../.env") });
 const http = require("http");
 const logger = require("./infrastructure/observability/logger");
 const app = require("./app");
-const { connectDatabase } = require("./db");
-const { connectRedis } = require("./config/redisClient");
+const { connectDatabase, disconnectDatabase } = require("./db");
+const { connectRedis, disconnectRedis } = require("./config/redisClient");
 const { validateRuntimeEnv } = require("./config/env");
 const { ensureInitialAdmin } = require("./infrastructure/bootstrap/initialAdmin");
-const { initRealtime } = require("./realtime/socket");
+const { initRealtime, closeRealtime } = require("./realtime/socket");
 
 /**
  * Create HTTP server
@@ -50,5 +50,48 @@ const main = async () => {
     process.exit(1);
   }
 };
+
+let isShuttingDown = false;
+
+const shutdown = async (signal) => {
+  if (isShuttingDown) {
+    return;
+  }
+  isShuttingDown = true;
+
+  logger.info("Graceful shutdown initiated", { component: "server", signal });
+
+  const forceExitTimer = setTimeout(() => {
+    logger.error("Forced shutdown after timeout", { component: "server", signal });
+    process.exit(1);
+  }, 10000);
+  forceExitTimer.unref();
+
+  try {
+    await new Promise((resolve) => {
+      if (!server.listening) {
+        resolve(undefined);
+        return;
+      }
+      server.close(() => resolve(undefined));
+    });
+    await closeRealtime();
+    await disconnectRedis().catch(() => undefined);
+    await disconnectDatabase().catch(() => undefined);
+    clearTimeout(forceExitTimer);
+    logger.info("Graceful shutdown complete", { component: "server", signal });
+    process.exit(0);
+  } catch (error) {
+    logger.error("Error during graceful shutdown", {
+      component: "server",
+      signal,
+      error: error.message,
+    });
+    process.exit(1);
+  }
+};
+
+process.on("SIGTERM", () => void shutdown("SIGTERM"));
+process.on("SIGINT", () => void shutdown("SIGINT"));
 
 main();

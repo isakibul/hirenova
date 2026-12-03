@@ -25,4 +25,13 @@ const connectDatabase = async () => {
   });
 };
 
+const disconnectDatabase = async () => {
+  if (mongoose.connection.readyState !== 0) {
+    await mongoose.disconnect();
+    logger.info("MongoDB disconnected", { component: "database" });
+  }
+};
+
 module.exports = connectDatabase;
+module.exports.connectDatabase = connectDatabase;
+module.exports.disconnectDatabase = disconnectDatabase;

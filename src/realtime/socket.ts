@@ -69,7 +69,19 @@ const emitToUser = (userId, eventName, payload) => {
   io.to(getUserRoom(userId.toString())).emit(eventName, payload);
 };
 
+const closeRealtime = async () => {
+  if (!io) {
+    return;
+  }
+
+  await new Promise((resolve) => {
+    io.close(() => resolve(undefined));
+  });
+  io = undefined;
+};
+
 module.exports = {
   initRealtime,
   emitToUser,
+  closeRealtime,
 };

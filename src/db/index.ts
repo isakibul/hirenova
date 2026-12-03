@@ -1,5 +1,6 @@
-const connectDatabase = require("./db-connection");
+const { connectDatabase, disconnectDatabase } = require("./db-connection");
 
 module.exports = {
   connectDatabase,
+  disconnectDatabase,
 };
