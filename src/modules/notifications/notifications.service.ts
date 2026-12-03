@@ -1,5 +1,6 @@
 const { Notification } = require("../../infrastructure/database/models");
 const { notFound, authorizationError } = require("../../utils/error");
+const { emitToUser } = require("../../realtime/socket");
 
 const serialize = (notification) => ({
   ...notification._doc,
@@ -29,7 +30,9 @@ const createNotification = async ({
   });
 
   await notification.save();
-  return serialize(notification);
+  const serialized = serialize(notification);
+  emitToUser(recipient, "notification:new", { notification: serialized });
+  return serialized;
 };
 
 const createManyNotifications = async (notifications = []) => {
@@ -43,7 +46,11 @@ const createManyNotifications = async (notifications = []) => {
   }
 
   const created = await Notification.insertMany(payload, { ordered: false });
-  return created.map(serialize);
+  const serialized = created.map(serialize);
+  serialized.forEach((item) => {
+    emitToUser(item.recipient, "notification:new", { notification: item });
+  });
+  return serialized;
 };
 
 const findMine = async ({ userId, limit = 20 }) => {
