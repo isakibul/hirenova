@@ -37,7 +37,6 @@ const register = async (req, res, next) => {
         "Registration successful. Please confirm your email to activate your account.",
       links: {
         self: `${req.protocol}://${req.get("host")}${req.originalUrl}`,
-        confirm_email: confirmEmailLink,
       },
     };
 
