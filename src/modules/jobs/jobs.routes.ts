@@ -81,7 +81,7 @@ router.delete(
   savedJobControllers.remove
 );
 
-router.get("/:id", jobControllers.findSingle);
+router.get("/:id", optionalAuthenticate, jobControllers.findSingle);
 
 // employer/admin
 router.post(

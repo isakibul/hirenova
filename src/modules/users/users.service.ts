@@ -1,3 +1,4 @@
+const { isValidObjectId } = require("mongoose");
 const { Job, Notification, User } = require("../../infrastructure/database/models");
 const { badRequest, notFound } = require("../../utils/error");
 const notificationService = require("../notifications/notifications.service");
@@ -243,6 +244,10 @@ const getSingleUser = async (id) => {
 };
 
 const getCompanyProfile = async (id) => {
+  if (!id || !isValidObjectId(id)) {
+    throw notFound("Company not found");
+  }
+
   const user = await User.findById(id).select(
     "username email role status companyName companyWebsite companySize companyAbout createdAt updatedAt"
   );
@@ -251,10 +256,16 @@ const getCompanyProfile = async (id) => {
     throw notFound("Company not found");
   }
 
+  const now = new Date();
   const jobs = await Job.find({
     author: user._id,
     status: "open",
     approvalStatus: "approved",
+    $or: [
+      { expiresAt: null },
+      { expiresAt: { $exists: false } },
+      { expiresAt: { $gt: now } },
+    ],
   })
     .select(
       "title location jobType salary experienceRequired experienceMin experienceMax skillsRequired expiresAt createdAt"

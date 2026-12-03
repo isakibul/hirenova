@@ -513,16 +513,23 @@ const count = ({
   return Job.countDocuments(filter);
 };
 
-const findSingle = async ({ id, expand = "" }) => {
-  if (!id) throw new Error("Id is required");
-
-  const expandFields = expand.split(",").map((item) => item.trim());
+const findSingle = async ({ id, expand = "", actor = null }) => {
+  if (!id || !isValidObjectId(id)) throw notFound("Job not found");
 
   const job = await Job.findById(id)
     .populate("author", "username companyName companyWebsite companySize companyAbout role")
     .lean();
 
-  if (!job) throw notFound();
+  if (!job) throw notFound("Job not found");
+
+  const authorId = job.author?._id?.toString?.() ?? job.author?.toString?.() ?? "";
+  const canViewUnapproved =
+    isAdminRole(actor?.role) ||
+    (actor?.id && authorId && String(actor.id) === String(authorId));
+
+  if (job.approvalStatus && job.approvalStatus !== "approved" && !canViewUnapproved) {
+    throw notFound("Job not found");
+  }
 
   return serializeJob(job);
 };

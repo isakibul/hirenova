@@ -5,7 +5,7 @@ const findSingle = async (req, res, next) => {
   const expand = req.query.expand || "";
 
   try {
-    const job = await jobService.findSingle({ id, expand });
+    const job = await jobService.findSingle({ id, expand, actor: req.user });
 
     res.status(200).json({
       data: job,
