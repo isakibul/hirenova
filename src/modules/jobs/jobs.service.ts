@@ -1,5 +1,7 @@
 const { isValidObjectId } = require("mongoose");
-const { Application, Job, SavedJob } = require("../../infrastructure/database/models");
+const { Application, Job, SavedJob, User } = require("../../infrastructure/database/models");
+const { sendJobApprovalEmail } = require("../../integrations/mailer");
+const { getClientLink } = require("../../utils/clientUrl");
 const { notFound } = require("../../utils/error");
 const notificationService = require("../notifications/notifications.service");
 const {
@@ -624,6 +626,30 @@ const updateApproval = async ({ id, approvalStatus, rejectionNote = "", reviewer
       rejectionNote: job.rejectionNote,
     },
   });
+
+  if (job.author) {
+    const employer = await User.findById(job.author)
+      .select("email username")
+      .lean();
+
+    if (employer?.email) {
+      let manageJobsUrl = "";
+      try {
+        manageJobsUrl = getClientLink("/manage-jobs");
+      } catch {
+        manageJobsUrl = "";
+      }
+
+      void sendJobApprovalEmail({
+        to: employer.email,
+        employerName: employer.username || "Employer",
+        jobTitle: job.title,
+        approvalStatus,
+        rejectionNote: job.rejectionNote,
+        manageJobsUrl,
+      }).catch(() => undefined);
+    }
+  }
 
   return { ...job._doc, id: job.id };
 };

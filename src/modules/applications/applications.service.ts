@@ -1,5 +1,7 @@
 const { Application, Job, User } = require("../../infrastructure/database/models");
 const { badRequest, notFound, authorizationError } = require("../../utils/error");
+const { sendApplicationStatusEmail } = require("../../integrations/mailer");
+const { getClientLink } = require("../../utils/clientUrl");
 const notificationService = require("../notifications/notifications.service");
 
 const isAdminRole = (role) => role === "admin" || role === "superadmin";
@@ -134,18 +136,45 @@ const updateStatus = async ({ applicationId, status, user }) => {
   await application.save();
 
   if (previousStatus !== status && application.applicant) {
+    const jobTitle = application.job?.title || "your application";
     await notificationService.createNotification({
       recipient: application.applicant,
       type: "application_status",
       title: "Application status updated",
-      message: `Your application for ${application.job.title} is now ${status}.`,
+      message: `Your application for ${jobTitle} is now ${status}.`,
       link: `/applications`,
       metadata: {
-        job: application.job.id,
+        job: application.job?.id,
         application: application.id,
         status,
       },
     });
+
+    if (["shortlisted", "hired", "rejected"].includes(status)) {
+      const applicant = await User.findById(application.applicant)
+        .select("email username preferences.applicationUpdates")
+        .lean();
+
+      if (
+        applicant?.email &&
+        applicant.preferences?.applicationUpdates !== false
+      ) {
+        let applicationsUrl = "";
+        try {
+          applicationsUrl = getClientLink("/applications");
+        } catch {
+          applicationsUrl = "";
+        }
+
+        void sendApplicationStatusEmail({
+          to: applicant.email,
+          candidateName: applicant.username || "Candidate",
+          jobTitle,
+          status,
+          applicationsUrl,
+        }).catch(() => undefined);
+      }
+    }
   }
 
   return getApplication(application.id);

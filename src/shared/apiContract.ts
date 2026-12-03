@@ -20,7 +20,13 @@ module.exports = {
     statuses: ["submitted", "reviewing", "shortlisted", "rejected", "hired"],
   },
   emailEvents: {
-    types: ["confirmation", "password_reset", "newsletter_campaign"],
+    types: [
+      "confirmation",
+      "password_reset",
+      "newsletter_campaign",
+      "application_status",
+      "job_approval",
+    ],
     statuses: ["sent", "failed"],
   },
   newsletter: {
