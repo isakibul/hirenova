@@ -1,4 +1,4 @@
-const { User } = require("../../../infrastructure/database/models");
+const { Application, Job, User } = require("../../../infrastructure/database/models");
 const { authorizationError, badRequest } = require("../../../utils/error");
 
 const safeUserPart = (userId) => String(userId).replace(/[^a-zA-Z0-9_-]/g, "-");
@@ -18,7 +18,12 @@ const getResumeFilename = (resumeUrl = "") => {
     // Relative API paths are allowed.
   }
 
-  const normalizedPathname = decodeURIComponent(pathname);
+  let normalizedPathname = pathname;
+  try {
+    normalizedPathname = decodeURIComponent(pathname);
+  } catch {
+    return "";
+  }
 
   if (!normalizedPathname.startsWith("/api/v1/auth/resumes/")) {
     return "";
@@ -27,8 +32,8 @@ const getResumeFilename = (resumeUrl = "") => {
   return normalizedPathname.split("/").pop();
 };
 
-const getResumeUrl = (req, filename) =>
-  `${req.protocol}://${req.get("host")}/api/v1/auth/resumes/${encodeURIComponent(filename)}`;
+const getResumeUrl = (_req, filename) =>
+  `/api/v1/auth/resumes/${encodeURIComponent(filename)}`;
 
 const validateOwnResumeUrl = (userId, resumeUrl = "") => {
   if (!resumeUrl) {
@@ -47,15 +52,48 @@ const canAccessResume = async ({ filename, user }) => {
     return true;
   }
 
-  if (user.role !== "admin" && user.role !== "superadmin") {
+  if (
+    user.role !== "admin" &&
+    user.role !== "superadmin" &&
+    user.role !== "employer"
+  ) {
     return false;
   }
 
+  const encodedFilename = encodeURIComponent(filename);
   const owner = await User.findOne({
-    resumeUrl: { $regex: `/api/v1/auth/resumes/${escapeRegExp(filename)}$` },
-  }).select("_id");
+    $or: [
+      { resumeUrl: { $regex: `/api/v1/auth/resumes/${escapeRegExp(filename)}$` } },
+      { resumeUrl: { $regex: `/api/v1/auth/resumes/${escapeRegExp(encodedFilename)}$` } },
+    ],
+  }).select("_id role status preferences.profileVisibility");
 
-  return Boolean(owner);
+  if (!owner) {
+    return false;
+  }
+
+  if (user.role === "admin" || user.role === "superadmin") {
+    return true;
+  }
+
+  // Employers can view resumes of applicants to their jobs or visible jobseeker candidates
+  const employerJobs = await Job.find({ author: user.id }).select("_id").lean();
+  if (employerJobs.length > 0) {
+    const hasApplied = await Application.exists({
+      applicant: owner._id,
+      job: { $in: employerJobs.map((job) => job._id) },
+    });
+
+    if (hasApplied) {
+      return true;
+    }
+  }
+
+  return (
+    owner.role === "jobseeker" &&
+    owner.status === "active" &&
+    owner.preferences?.profileVisibility !== "hidden"
+  );
 };
 
 const assertCanAccessResume = async ({ filename, user }) => {

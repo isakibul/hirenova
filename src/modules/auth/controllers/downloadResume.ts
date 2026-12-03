@@ -23,7 +23,21 @@ const downloadResume = async (req, res, next) => {
     res.setHeader("Content-Disposition", `inline; filename="${getDownloadFilename(filename)}"`);
     res.setHeader("Cache-Control", "private, max-age=300");
 
-    object.Body.on("error", next);
+    object.Body.on("error", (streamError) => {
+      if (!res.headersSent) {
+        next(streamError);
+        return;
+      }
+
+      res.destroy(streamError);
+    });
+
+    res.on("close", () => {
+      if (!res.writableEnded && typeof object.Body.destroy === "function") {
+        object.Body.destroy();
+      }
+    });
+
     object.Body.pipe(res);
   } catch (error) {
     next(error);
