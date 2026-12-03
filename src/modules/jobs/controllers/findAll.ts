@@ -19,16 +19,16 @@ const findAll = async (req, res, next) => {
   const maxSalary = req.query.max_salary;
   const minExperience = req.query.min_experience;
   const maxExperience = req.query.max_experience;
-  const canManageJobs = ["admin", "superadmin", "employer"].includes(
-    req.user?.role
-  );
-  const author =
-    req.query.author || (canManageJobs && req.user.role === "employer"
-      ? req.user.id
-      : undefined);
-  const status = req.query.status || "";
-  const approvalStatus = req.query.approval_status || "";
+  const isAdmin = ["admin", "superadmin"].includes(req.user?.role);
+  const isEmployer = req.user?.role === "employer";
+  const canManageJobs = isAdmin || isEmployer;
   const includeClosed = req.query.include_closed === "true" && canManageJobs;
+  const author =
+    includeClosed && isEmployer
+      ? req.user.id
+      : req.query.author || undefined;
+  const status = includeClosed ? req.query.status || "" : "";
+  const approvalStatus = includeClosed ? req.query.approval_status || "" : "";
 
   try {
     const jobs = await jobService.findAll({

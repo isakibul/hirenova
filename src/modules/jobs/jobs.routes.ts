@@ -15,7 +15,12 @@ const optionalAuthenticate = (req, res, next) => {
     return;
   }
 
-  authenticate(req, res, next);
+  authenticate(req, res, (err) => {
+    if (err) {
+      req.user = undefined;
+    }
+    next();
+  });
 };
 
 // jobseeker
