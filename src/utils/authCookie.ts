@@ -5,6 +5,7 @@ const getCookieMaxAgeMs = () =>
 
 const getCookieOptions = () => {
   const sameSite = process.env.AUTH_COOKIE_SAMESITE || "lax";
+  const domain = process.env.AUTH_COOKIE_DOMAIN?.trim() || undefined;
   const secure =
     process.env.AUTH_COOKIE_SECURE === "true" ||
     process.env.NODE_ENV === "production" ||
@@ -16,6 +17,7 @@ const getCookieOptions = () => {
     sameSite,
     path: "/",
     maxAge: getCookieMaxAgeMs(),
+    ...(domain ? { domain } : {}),
   };
 };
 
@@ -41,8 +43,12 @@ const parseCookieHeader = (cookieHeader = "") =>
       }
 
       const name = part.slice(0, separatorIndex);
-      const value = part.slice(separatorIndex + 1);
-      cookies[name] = decodeURIComponent(value);
+      const rawValue = part.slice(separatorIndex + 1);
+      try {
+        cookies[name] = decodeURIComponent(rawValue);
+      } catch {
+        cookies[name] = rawValue;
+      }
       return cookies;
     }, {});
 

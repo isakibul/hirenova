@@ -10,6 +10,7 @@ const getCsrfSecret = () =>
 
 const getCsrfCookieOptions = () => {
   const sameSite = process.env.AUTH_COOKIE_SAMESITE || "lax";
+  const domain = process.env.AUTH_COOKIE_DOMAIN?.trim() || undefined;
   const secure =
     process.env.AUTH_COOKIE_SECURE === "true" ||
     process.env.NODE_ENV === "production" ||
@@ -21,6 +22,7 @@ const getCsrfCookieOptions = () => {
     sameSite,
     path: "/",
     maxAge: csrfTokenTtlSeconds * 1000,
+    ...(domain ? { domain } : {}),
   };
 };
 
