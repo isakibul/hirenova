@@ -12,11 +12,19 @@ const adminUserSchema = Joi.object({
   role: Joi.string().valid(...apiContract.roles.user).optional(),
   status: Joi.string().valid(...apiContract.users.statuses).optional(),
   skills: Joi.array().items(Joi.string().max(80)).optional(),
-  resumeUrl: Joi.string().uri().max(500).allow("").optional(),
+  resumeUrl: Joi.string()
+    .uri({ allowRelative: true, scheme: ["http", "https"] })
+    .max(500)
+    .allow("")
+    .optional(),
   experience: Joi.number().min(0).optional(),
   preferredLocation: Joi.string().max(100).allow("").optional(),
   companyName: Joi.string().max(120).allow("").optional(),
-  companyWebsite: Joi.string().uri().max(500).allow("").optional(),
+  companyWebsite: Joi.string()
+    .uri({ scheme: ["http", "https"] })
+    .max(500)
+    .allow("")
+    .optional(),
   companySize: Joi.string().max(50).allow("").optional(),
   companyAbout: Joi.string().max(2500).allow("").optional(),
 });
