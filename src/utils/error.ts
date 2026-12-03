@@ -1,38 +1,17 @@
-const serverError = (msg = "Internal Server Error") => {
-  const error = new Error(msg);
-  error.status = 500;
+type HttpError = Error & { status?: number };
+
+const createHttpError = (msg: string, status: number): HttpError => {
+  const error: HttpError = new Error(msg);
+  error.status = status;
   return error;
 };
 
-const badRequest = (msg = "Bad Request") => {
-  const error = new Error(msg);
-  error.status = 400;
-  return error;
-};
-
-const notFound = (msg = "Not Found") => {
-  const error = new Error(msg);
-  error.status = 404;
-  return error;
-};
-
-const authenticationError = (msg = "Authentication failed") => {
-  const error = new Error(msg);
-  error.status = 401;
-  return error;
-};
-
-const authorizationError = (msg = "Permission denied") => {
-  const error = new Error(msg);
-  error.status = 403;
-  return error;
-};
-
-const serviceUnavailable = (msg = "Service unavailable") => {
-  const error = new Error(msg);
-  error.status = 503;
-  return error;
-};
+const serverError = (msg = "Internal Server Error") => createHttpError(msg, 500);
+const badRequest = (msg = "Bad Request") => createHttpError(msg, 400);
+const notFound = (msg = "Not Found") => createHttpError(msg, 404);
+const authenticationError = (msg = "Authentication failed") => createHttpError(msg, 401);
+const authorizationError = (msg = "Permission denied") => createHttpError(msg, 403);
+const serviceUnavailable = (msg = "Service unavailable") => createHttpError(msg, 503);
 
 module.exports = {
   serverError,

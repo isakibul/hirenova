@@ -7,7 +7,19 @@ const getTimeoutMs = (timeoutMs) => {
   return Number.isFinite(value) && value > 0 ? value : defaultTimeoutMs;
 };
 
-const requestJson = async ({ data, headers, method = "GET", timeoutMs, url }) => {
+const requestJson = async ({
+  data,
+  headers,
+  method = "GET",
+  timeoutMs,
+  url,
+}: {
+  data?: any;
+  headers?: any;
+  method?: string;
+  timeoutMs?: any;
+  url: any;
+}) => {
   const response = await axios.request({
     data,
     headers,

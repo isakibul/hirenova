@@ -278,7 +278,7 @@ const escapeRegExp = (value) =>
   value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 const getNumberFilter = ({ min, max }) => {
-  const filter = {};
+  const filter: Record<string, any> = {};
 
   if (min !== undefined && min !== "") {
     const minValue = Number(min);
@@ -313,7 +313,7 @@ const getJobFilter = ({
   approvalStatus = "",
   includeClosed = false,
 }) => {
-  const filter = {};
+  const filter: Record<string, any> = {};
   const trimmedSearch = search.trim();
   const trimmedLocation = location.trim();
   const jobTypes = String(jobType)

@@ -1,7 +1,7 @@
 const logger = require("./logger");
 const { postJson } = require("../../integrations/http");
 
-const reportError = async (error, context = {}) => {
+const reportError = async (error, context: Record<string, any> = {}) => {
   const payload = {
     message: error?.message || "Unknown error",
     stack: error?.stack,

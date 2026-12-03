@@ -184,7 +184,7 @@ const getSafeLiveContext = async (user) => {
       field: "jobType",
     }),
   ]);
-  const liveContext = {
+  const liveContext: Record<string, any> = {
     public: {
       openJobs,
       activeJobseekers,
@@ -274,7 +274,13 @@ const getSafeLiveContext = async (user) => {
   return liveContext;
 };
 
-const buildMessages = ({ messages, context = {} }) => {
+const buildMessages = ({
+  messages,
+  context = {},
+}: {
+  messages: any;
+  context?: Record<string, any>;
+}) => {
   const guide = getPageGuide(context.path);
   const contextText = [
     context.path ? `Current route: ${context.path}` : "",

@@ -8,7 +8,7 @@ const escapeRegExp = (value) =>
   value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 const getFilter = ({ search = "", status = "" }) => {
-  const filter = {};
+  const filter: Record<string, any> = {};
 
   if (search) {
     filter.email = { $regex: escapeRegExp(search), $options: "i" };

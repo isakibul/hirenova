@@ -40,7 +40,7 @@ const getJobExperienceRange = (job) => {
   };
 };
 
-const getCandidateName = (applicant = {}) =>
+const getCandidateName = (applicant: Record<string, any> = {}) =>
   applicant.username || applicant.email || "This candidate";
 
 const getRankingLabel = (score) => {
@@ -363,8 +363,8 @@ const rankApplicationsForJob = async ({ jobId, user }) => {
       }
 
       return (
-        new Date(first.application.createdAt ?? 0) -
-        new Date(second.application.createdAt ?? 0)
+        new Date(first.application.createdAt ?? 0).getTime() -
+        new Date(second.application.createdAt ?? 0).getTime()
       );
     });
 

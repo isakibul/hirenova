@@ -104,7 +104,7 @@ const normalizeResumeText = (text) =>
     .trim()
     .slice(0, maxResumeTextLength);
 
-const normalizeParsedResume = (value = {}) => ({
+const normalizeParsedResume = (value: Record<string, any> = {}) => ({
   fullName: String(value.fullName ?? "").trim(),
   email: String(value.email ?? "").trim().toLowerCase(),
   phone: String(value.phone ?? "").trim(),

@@ -7,7 +7,7 @@ const getPagination = ({
   page = defaults.page,
 }) => {
   const totalPage = Math.ceil(totalItems / limit);
-  const pagination = {
+  const pagination: Record<string, any> = {
     page,
     limit,
     totalItems,
@@ -32,7 +32,7 @@ const getHATEOASforAllItems = ({
   hasPrev = false,
   page = 1,
 }) => {
-  const links = {
+  const links: Record<string, any> = {
     self: url,
   };
 
@@ -58,7 +58,7 @@ const getTransformedItems = ({ items = [], selection = [], path = "/" }) => {
   }
 
   return items.map((item) => {
-    const result = {};
+    const result: Record<string, any> = {};
     selection.forEach((key) => {
       result[key] = item[key];
     });

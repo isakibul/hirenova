@@ -5,7 +5,7 @@ const formatValue = (value) =>
     ? value.replace(/[\r\n]+/g, " ")
     : inspect(value, { colors: false, compact: true, breakLength: Infinity });
 
-const writeLog = (level, message, metadata = {}) => {
+const writeLog = (level, message, metadata: Record<string, any> = {}) => {
   const { component, stack, ...details } = metadata;
   const timestamp = new Date().toLocaleTimeString("en-GB", { hour12: false });
   const fields = Object.entries(details)

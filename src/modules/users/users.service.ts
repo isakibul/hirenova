@@ -49,7 +49,7 @@ const createUser = async ({ username, email, password, role, status }) => {
 const allowedRoles = ["jobseeker", "employer", "admin", "superadmin"];
 
 const getUserFilter = ({ search = "", role = "" }) => {
-  const filter = {};
+  const filter: Record<string, any> = {};
 
   if (search) {
     const safeSearch = escapeRegExp(search.trim());
@@ -66,7 +66,7 @@ const getUserFilter = ({ search = "", role = "" }) => {
   return filter;
 };
 
-const sanitizeRoleChangeRequest = (request = {}) => {
+const sanitizeRoleChangeRequest = (request: Record<string, any> = {}) => {
   if (!request?.status) {
     return undefined;
   }
@@ -176,7 +176,7 @@ const getJobseekerFilter = ({ search = "", statuses = ["active"] }) => {
   const nextStatuses = Array.isArray(statuses)
     ? statuses.filter((status) => allowedStatuses.includes(status))
     : [];
-  const filter = {
+  const filter: Record<string, any> = {
     role: "jobseeker",
     status: { $in: nextStatuses.length ? nextStatuses : ["active"] },
   };

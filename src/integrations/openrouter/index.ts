@@ -12,7 +12,7 @@ const getOpenRouterHeaders = () => ({
   "X-Title": process.env.OPENROUTER_APP_NAME || "HireNova",
 });
 
-const createChatCompletion = (payload, options = {}) =>
+const createChatCompletion = (payload, options: Record<string, any> = {}) =>
   postJson(process.env.OPENROUTER_API_URL || defaultOpenRouterUrl, payload, {
     headers: getOpenRouterHeaders(),
     timeoutMs: options.timeoutMs ?? process.env.OPENROUTER_TIMEOUT_MS,

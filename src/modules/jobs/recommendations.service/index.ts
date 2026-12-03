@@ -138,7 +138,15 @@ const buildDeterministicExplanation = ({
   return `${matchLabel}: ${pieces.length ? pieces.join(", ") : "this role has several signals worth reviewing"}.`;
 };
 
-const scoreJobForUser = ({ job, user, query = {} }) => {
+const scoreJobForUser = ({
+  job,
+  user,
+  query = {},
+}: {
+  job: any;
+  user: any;
+  query?: Record<string, any>;
+}) => {
   const userSkills = toList(user.skills);
   const jobSkills = toList(job.skillsRequired);
   const querySkills = toList(query.skills);
@@ -561,7 +569,10 @@ const getRecommendedJobs = async ({
         return second.match.score - first.match.score;
       }
 
-      return new Date(second.createdAt ?? 0) - new Date(first.createdAt ?? 0);
+      return (
+        new Date(second.createdAt ?? 0).getTime() -
+        new Date(first.createdAt ?? 0).getTime()
+      );
     })
     .slice(0, maxRecommendationResults);
   const start = (page - 1) * limit;
