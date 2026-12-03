@@ -159,12 +159,37 @@ const deleteApplication = async ({ applicationId, user }) => {
   }
 
   const author = application.job?.author?.toString();
+  const applicantId = application.applicant?.toString();
+  const isApplicant = applicantId === user.id;
 
-  if (!isAdminRole(user.role) && author !== user.id) {
+  if (!isAdminRole(user.role) && author !== user.id && !isApplicant) {
     throw authorizationError("Operation not allowed");
   }
 
+  if (
+    isApplicant &&
+    !isAdminRole(user.role) &&
+    author !== user.id &&
+    !["submitted", "reviewing"].includes(application.status)
+  ) {
+    throw badRequest("Only submitted or reviewing applications can be withdrawn");
+  }
+
   await application.deleteOne();
+
+  if (isApplicant && author && author !== user.id && application.job?.title) {
+    await notificationService.createNotification({
+      recipient: author,
+      type: "application",
+      title: "Application withdrawn",
+      message: `${user.username || user.email || "A candidate"} withdrew their application for ${application.job.title}.`,
+      link: `/manage-jobs/${application.job.id}/applications`,
+      metadata: {
+        job: application.job.id,
+        application: application.id,
+      },
+    }).catch(() => undefined);
+  }
 
   return { id: application.id };
 };

@@ -23,7 +23,7 @@ router.delete(
   "/:id",
   writeLimiter,
   authenticate,
-  authorize(["admin", "superadmin", "employer"]),
+  authorize(["admin", "superadmin", "employer", "jobseeker"]),
   applicationControllers.deleteItem
 );
 
