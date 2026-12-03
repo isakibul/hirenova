@@ -1,7 +1,6 @@
 const { Conversation, User } = require("../../infrastructure/database/models");
 const { emitToUser } = require("../../realtime/socket");
 const { authorizationError, badRequest, notFound } = require("../../utils/error");
-const notificationService = require("../notifications/notifications.service");
 
 const managerRoles = ["employer", "admin", "superadmin"];
 
@@ -176,16 +175,6 @@ const startConversation = async ({ sender, recipientId, body = "" }) => {
 
   if (body.trim()) {
     await emitConversationUpdate(conversation.id);
-    await notificationService.createNotification({
-      recipient: recipientId,
-      type: "message",
-      title: "New message",
-      message: `${sender.username ?? sender.email ?? "Someone"} sent you a message.`,
-      link: `/messages?conversation=${conversation.id}`,
-      metadata: {
-        conversation: conversation.id,
-      },
-    });
   }
 
   return getOne({ conversationId: conversation.id, userId: sender.id });
@@ -231,19 +220,6 @@ const sendMessage = async ({ conversationId, sender, body }) => {
 
   await conversation.save();
   await emitConversationUpdate(conversation.id);
-
-  await notificationService.createManyNotifications(
-    conversation.unreadBy.map((recipient) => ({
-      recipient,
-      type: "message",
-      title: "New message",
-      message: `${sender.username ?? sender.email ?? "Someone"} sent you a message.`,
-      link: `/messages?conversation=${conversation.id}`,
-      metadata: {
-        conversation: conversation.id,
-      },
-    }))
-  );
 
   return getOne({ conversationId: conversation.id, userId: sender.id });
 };
