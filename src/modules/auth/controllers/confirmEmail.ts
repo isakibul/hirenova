@@ -1,6 +1,6 @@
 const { verifyEmailToken, generateToken } = require("../../../shared/security/token");
 const { findUserByEmail } = require("../../users/users.service");
-const { notFound } = require("../../../utils/error");
+const { authorizationError, badRequest, notFound } = require("../../../utils/error");
 const { setAuthCookie } = require("../../../utils/authCookie");
 
 const confirmEmail = async (req, res, next) => {
@@ -11,6 +11,14 @@ const confirmEmail = async (req, res, next) => {
     const user = await findUserByEmail(decoded.email);
     if (!user) {
       throw notFound("User not found");
+    }
+
+    if (user.status === "active") {
+      throw badRequest("Email is already confirmed");
+    }
+
+    if (user.status !== "pending") {
+      throw authorizationError("Account is not eligible for email confirmation");
     }
 
     user.status = "active";

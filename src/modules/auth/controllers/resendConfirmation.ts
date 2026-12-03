@@ -1,7 +1,7 @@
 const { generateEmailToken } = require("../../../shared/security/token");
 const { sendConfirmationEmail } = require("../../../integrations/mailer");
 const userService = require("../../users/users.service");
-const { badRequest, notFound } = require("../../../utils/error");
+const { authorizationError, badRequest, notFound } = require("../../../utils/error");
 const { getClientLink } = require("../../../utils/clientUrl");
 
 const resendConfirmation = async (req, res, next) => {
@@ -20,6 +20,10 @@ const resendConfirmation = async (req, res, next) => {
 
     if (user.status === "active") {
       throw badRequest("Email is already confirmed");
+    }
+
+    if (user.status !== "pending") {
+      throw authorizationError("Account cannot request email confirmation");
     }
 
     const emailToken = generateEmailToken({ email: user.email });
