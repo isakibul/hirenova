@@ -16,6 +16,7 @@ const { reportError } = require("./infrastructure/observability/reporter");
 const { getAllowedOrigins } = require("./config/env");
 
 const app = express();
+app.set("trust proxy", 1);
 app.use(requestContext);
 app.use(requestMetrics);
 

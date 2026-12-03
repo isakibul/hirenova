@@ -18,7 +18,8 @@ initRealtime(server);
 /**
  * Server configuration
  */
-const PORT = process.env.PORT || 4000;
+const PORT = Number(process.env.PORT) || 4000;
+const HOST = process.env.HOST || "127.0.0.1";
 
 /**
  * Main function
@@ -35,10 +36,10 @@ const main = async () => {
     await connectDatabase();
     await connectRedis();
 
-    server.listen(PORT, () => {
+    server.listen(PORT, HOST, () => {
       logger.info("Server ready", {
         component: "server",
-        api: `http://localhost:${PORT}/api/v1`,
+        api: `http://${HOST}:${PORT}/api/v1`,
         startup: `${Date.now() - startedAt}ms`,
       });
     });
