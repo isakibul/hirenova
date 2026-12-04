@@ -38,6 +38,15 @@ services:
     environment:
       REDIS_HOSTS: local:redis:6379
 
+  # MailHog (Local dev email testing UI: http://localhost:8025)
+  mailhog:
+    image: mailhog/mailhog
+    container_name: hirenova-mailhog
+    restart: always
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+
   # PGSTY community MinIO build (upstream public images are unavailable)
   # S3-compatible object storage for resume uploads
   minio:
