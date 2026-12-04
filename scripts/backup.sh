@@ -23,12 +23,16 @@ docker exec "$MONGO_CONTAINER" mongodump --db "$DB_NAME" --archive --gzip > "$MO
 chmod 600 "$MONGO_FILE"
 echo "  -> MongoDB backup saved: $MONGO_FILE ($(du -h "$MONGO_FILE" | cut -f1))"
 
-# 2. MinIO resume data backup (tar directly from container /data)
+# 2. MinIO resume data backup (uses host docker cp + gzip; works even on distroless MinIO images)
 MINIO_FILE="$BACKUP_DIR/minio-resumes-${STAMP}.tar.gz"
 if docker ps --format '{{.Names}}' | grep -qx "$MINIO_CONTAINER"; then
-  docker exec "$MINIO_CONTAINER" tar -czf - -C /data . > "$MINIO_FILE"
-  chmod 600 "$MINIO_FILE"
-  echo "  -> MinIO backup saved: $MINIO_FILE ($(du -h "$MINIO_FILE" | cut -f1))"
+  if docker cp "${MINIO_CONTAINER}:/data" - | gzip > "$MINIO_FILE"; then
+    chmod 600 "$MINIO_FILE"
+    echo "  -> MinIO backup saved: $MINIO_FILE ($(du -h "$MINIO_FILE" | cut -f1))"
+  else
+    rm -f "$MINIO_FILE"
+    echo "  -> WARNING: MinIO backup failed; continuing with MongoDB backup sync."
+  fi
 else
   echo "  -> MinIO container ($MINIO_CONTAINER) not running; skipped."
 fi
