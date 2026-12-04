@@ -33,6 +33,17 @@ else
   echo "  -> MinIO container ($MINIO_CONTAINER) not running; skipped."
 fi
 
-# 3. Prune old backups
+# 3. Prune old local backups
 find "$BACKUP_DIR" -type f \( -name "mongo-*.archive.gz" -o -name "minio-*.tar.gz" \) -mtime "+$RETENTION_DAYS" -delete
+
+# 4. Sync to offsite Cloudflare R2 (if rclone + r2 remote configured)
+R2_REMOTE="${R2_REMOTE:-r2:hirenova-backup}"
+if command -v rclone >/dev/null 2>&1 && rclone listremotes 2>/dev/null | grep -qx "${R2_REMOTE%%:*}:"; then
+  echo "  -> Syncing backups to offsite remote: $R2_REMOTE"
+  rclone sync "$BACKUP_DIR" "$R2_REMOTE"
+  echo "  -> Offsite R2 sync complete."
+else
+  echo "  -> Offsite R2 sync skipped (rclone or remote '${R2_REMOTE%%:*}' not configured)."
+fi
+
 echo "[$(date -u +%FT%TZ)] Backup complete (retention: ${RETENTION_DAYS} days)."
